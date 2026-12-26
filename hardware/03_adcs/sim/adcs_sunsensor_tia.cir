@@ -1,0 +1,49 @@
+* 3U Wildfire CubeSat ADCS: 4-Channel Coarse Sun-Sensor Photodiode TIA (MCP6004)
+* Verifies:
+*   1. Linear transimpedance gain Vout = I_photo * 100k across 0..30 uA (0..3.0 V)
+*   2. Stability / low overshoot on step response with 47 pF feedback compensation
+*   3. -3 dB bandwidth well below op-amp GBW (1 MHz) for zero oscillation
+
+* 3.3V single-supply MCP6004 behavioral model (rail-to-rail output, 1 MHz GBW)
+V_DD vdd 0 DC 3.3
+
+* Photodiode current sunk from inverting node to GND (standard cathode-to-inverting-input TIA):
+* 0 uA -> 10 uA -> 25 uA -> 30 uA (100k gain => 0, 1.0, 2.5, 3.0 V)
+I_PD inv 0 PWL(0 0 1m 0 1.01m 10u 3m 10u 3.01m 25u 5m 25u 5.01m 30u 8m 30u)
+C_PD inv 0 50p
+
+* MCP6004 inverting TIA with 100k || 47pF feedback (fp = 33.9 kHz)
+R_F inv vout 100k
+C_F inv vout 47p
+E_OPAMP op_int 0 VALUE = { 10000 * (0 - V(inv)) }
+R_POLE op_int op_pole 1k
+C_POLE op_pole 0 1.5915u
+E_BUF vout_i 0 VALUE = { min(3.28, max(0.02, V(op_pole))) }
+R_OUT vout_i vout 30
+
+* Note: I_PD sinks current from inv -> 0, so the inverting TIA output rises positively (0..3.0 V).
+.tran 5u 8m
+
+.control
+run
+meas tran v_0u find v(vout) at=0.5m
+meas tran v_10u find v(vout) at=2.5m
+meas tran v_25u find v(vout) at=4.5m
+meas tran v_30u find v(vout) at=7.5m
+meas tran v_peak_30u max v(vout) from=5.0m to=8.0m
+let ov_pct = ((v_peak_30u - v_30u) / v_30u) * 100
+
+echo "MEAS_v_tia_0uA = $&v_0u V"
+echo "MEAS_v_tia_10uA = $&v_10u V"
+echo "MEAS_v_tia_25uA = $&v_25u V"
+echo "MEAS_v_tia_30uA = $&v_30u V"
+echo "MEAS_overshoot_pct = $&ov_pct %"
+
+if (v_0u < 0.05) & (v_10u > 0.95) & (v_10u < 1.05) & (v_25u > 2.40) & (v_25u < 2.60) & (v_30u > 2.90) & (v_30u < 3.10) & (ov_pct < 5.0)
+  echo "SIM_RESULT: PASS (MCP6004 sun-sensor TIA linear 0-3.0V, <5% overshoot)"
+else
+  echo "SIM_RESULT: FAIL"
+end
+quit
+.endc
+.end

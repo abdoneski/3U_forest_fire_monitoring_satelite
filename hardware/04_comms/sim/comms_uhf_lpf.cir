@@ -1,0 +1,46 @@
+* 3U Wildfire CubeSat COMMS: 7th-Order 50-Ohm Chebyshev UHF (437 MHz) Harmonic LPF
+* Verifies:
+*   1. Insertion loss at 437 MHz carrier < 0.5 dB
+*   2. 2nd harmonic rejection at 874 MHz > 38 dB (target > 40 dB)
+*   3. 3rd harmonic rejection at 1311 MHz > 50 dB
+
+V_RF in_src 0 AC 2.0
+R_SRC in_src n1 50
+
+* 7th-order 50-ohm pi-topology Chebyshev LPF (0.1 dB ripple, fc = 510 MHz)
+* Standard E24 C0G/air-core values matched directly to hardware/04_comms BOM:
+*   C1=C4=7.5pF, L1=L3=22nH, C2=C3=13pF, L2=24nH
+C1 n1 0 7.5p
+L1 n1 n2 22n
+C2 n2 0 13p
+L2 n2 n3 24n
+C3 n3 0 13p
+L3 n3 n4 22n
+C4 n4 0 7.5p
+
+R_LOAD n4 0 50
+
+.ac dec 200 100Meg 2G
+
+.control
+run
+let s21_db = 20 * log10(mag(v(n4)) / 1.0)
+meas ac il_437 find s21_db at=437Meg
+meas ac rej_874 find s21_db at=874Meg
+meas ac rej_1311 find s21_db at=1311Meg
+let loss_437 = -il_437
+let atten_2nd = -rej_874
+let atten_3rd = -rej_1311
+
+echo "MEAS_loss_437MHz_dB = $&loss_437 dB"
+echo "MEAS_rej_874MHz_dB = $&atten_2nd dB"
+echo "MEAS_rej_1311MHz_dB = $&atten_3rd dB"
+
+if (loss_437 < 0.5) & (atten_2nd > 40.0) & (atten_3rd > 50.0)
+  echo "SIM_RESULT: PASS (UHF 437 MHz LPF <0.5 dB IL, >40 dB 2nd & >50 dB 3rd harmonic rej)"
+else
+  echo "SIM_RESULT: FAIL"
+end
+quit
+.endc
+.end

@@ -21,7 +21,7 @@ Grounded in the antenna survey in [Liu2022_Survey_CubeSat_Missions_Antenna_Desig
 | Parameter | UHF TT&C (`437 MHz`, `9.6 kbps` GMSK/FSK) | S-Band Downlink (`2250 MHz`, `1 Mbps` QPSK) | S-Band Downlink (`2250 MHz`, `2 Mbps` QPSK) |
 | :--- | :---: | :---: | :---: |
 | TX RF Power | `1.0 W` (`+30.00 dBm`) | `2.0 W` (`+33.01 dBm`) | `2.0 W` (`+33.01 dBm`) |
-| Approx. DC Input Power | `~3.5 W` (`3V3_SW_COMMS`) | `~6.5 W` (`5V_SW_COMMS`) | `~6.5 W` (`5V_SW_COMMS`) |
+| Approx. DC Input Power | `~3.5 W` (`3V3_SW_COMMS` / `5V_PA_BUS`) | `~6.5 W` (`5V_PA_BUS`) | `~6.5 W` (`5V_PA_BUS`) |
 | TX Line / Filter Loss | `-1.50 dB` | `-1.50 dB` | `-1.50 dB` |
 | Spacecraft Antenna Gain | `0.0 dBi` (deployable dipole/turnstile) | `+5.5 dBi` (nadir CP patch) | `+5.5 dBi` (nadir CP patch) |
 | FSPL @ 10° Elev (`1694.6 km`) | `-149.83 dB` | `-164.06 dB` | `-164.06 dB` |
@@ -37,6 +37,8 @@ Grounded in the antenna survey in [Liu2022_Survey_CubeSat_Missions_Antenna_Desig
 | **Link Margin** | **`+5.16 dB` [PASS]** | **`+4.62 dB` [PASS]** | **`+1.61 dB` [TIGHT]** |
 
 > **Design Note:** Baseline S-band operation at **`1 Mbps`** provides **`+4.62 dB`** margin at low elevation (`10°`), with adaptive step-up to `2 Mbps` at higher elevation angles (`>25°`) where FSPL drops by ~`5–10 dB`.
+>
+> **Hardware Partitioning Note (`04_comms` v1.1):** The `04_comms` PC/104 PCB implements the `AX5043` (`437 MHz` narrow-band UHF baseband/driver + 7th-order harmonic LPF), an `AT86RF233-ZU` (`2.4 GHz` ISM Flatsat/dev high-rate transceiver with AC-coupled matched LC lattice balun), and the hardware `RBF`-inhibited **`5V_PA_BUS` (`1.80 A` `TPS259620` + `INA226` shunt)** feeding the external flight RF power-amplifier module (`+30 dBm` UHF / `+33 dBm` `2.25 GHz` S-band) via **`J4` (`RF_PA_EXT_4P`)**.
 
 ---
 
