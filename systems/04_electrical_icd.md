@@ -17,7 +17,7 @@
 - **Source of Truth:** Complete pin allocation is locked in [`stack_pinout.csv`](stack_pinout.csv) and verified automatically by [`tools/check_icd.py`](../tools/check_icd.py) (`104/104` pins, **`16` GND pins**, zero conflicts).
 - **Safety Inhibits (CDS Rev. 14.1):**
   - `RBF_SENSE_N` + 3× series mechanical rail deployment switches (`DEPLOY_SW1_N`, `DEPLOY_SW2_N`, `DEPLOY_SW3_N`) mechanically disconnect the `2S2P` battery pack from every spacecraft bus until deployment.
-  - Deployable burn-wires (`BURN_ANT_EN`, `BURN_SOL_EN`) require **dual inhibits** (hardware timer/gate + OBC command) and remain disabled until `t >= 30 min`.
+  - Deployable burn-wires (`BURN_ANT_EN`, `BURN_SOL_EN`) require **dual independent inhibits**: `EPS` MCU high-side `AO3401A` arming gate (`BURN_*_ARM`) + `OBC` MCU low-side `AO3400A` fire command (`BURN_*_EN`), both gated by independent FRAM-persisted `>= 1800 s` (`30 min`) timers and upstream mechanical `RBF`/deploy-switch bus inhibit.
 - **Inrush & SEL Protection:** Every switched rail (`3V3_SW_*`, `5V_SW_*`, `VBAT_SW_PAY`) passes through an **eFuse / Latching Current Limiter (LCL)** with soft-start slew control (`< 5 ms` ramp) to prevent collapsing `VBAT_RAW` on subsystem turn-on.
 - **Pin Allocation Summary (`stack_pinout.csv`):**
   - `PWR`: **28 pins** (`VBAT_RAW`×4, `VBAT_SW_PAY`×4, `5V_SW_PAY`×4, `5V_SW_COMMS`×2, `5V_SW_ADCS`×2, `3V3_AO`×2, `3V3_SW_OBC`×2, `3V3_SW_ADCS`×2, `3V3_SW_COMMS`×2, `UMB_CHG_POS`×2, `UMB_CHG_NEG`×2)
@@ -37,7 +37,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **`CAN1` (Primary)** | 3.3 V CAN (`SN65HVD230`/`TCAN332`) | `500 kbps` – `1 Mbps` | `120 Ω` termination **only at physical stack ends** (EPS & Payload IF) | Dominant-timeout transceiver; `libcsp` framing w/ CRC32 |
 | **`CAN2` (Redundant/Pay)** | 3.3 V CAN | `1 Mbps` | `120 Ω` at OBC & Payload IF | Isolated fallback from `CAN1` |
-| **`I2C_EPS` / `I2C_SENS`** | 3.3 V Open-Drain | `100` / `400 kHz` | Single `2.2–4.7 kΩ` pull-up pair on OBC side only | Buffered (`TCA9511A`/`LTC4311`); firmware 9-clock stuck-bus recovery + rail power-cycle |
+| **`I2C_EPS` / `I2C_SENS`** | 3.3 V Open-Drain | `100` / `400 kHz` | Buffered via `TCA9517D`: **single `3.3 kΩ` pull-up pair on backplane A-side** (EPS `I2C_EPS` on `3V3_AO`; OBC `I2C_SENS` on `3V3_SW_OBC`); local `3.3 kΩ` pull-ups on each B-side segment | Hot-swap / stuck-bus isolation (`EN` control); firmware 9-clock recovery + rail power-cycle |
 | **`SPI_COMMS` / `PAY` / `ADCS`** | 3.3 V Push-Pull | `1–10 MHz` | `33 Ω` series source dampers near master | Keep adjacent to `GND` pins; CS pulled high at slave |
 | **`UART_*`** | 3.3 V Push-Pull | `115.2 kbps` – `921.6 kbps` | `100 kΩ` weak pull-down/up to avoid floating RX | Series ESD/current-limit resistor (`100–330 Ω`) across board borders |
 

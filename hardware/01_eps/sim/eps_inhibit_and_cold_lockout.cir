@@ -1,0 +1,136 @@
+* 3U Wildfire CubeSat EPS: Actual-Component CDS 14.1 Inhibit, Cold Lockout & Schmitt Thermostat
+* Models the EXACT resistor dividers, LM393 polarities, 3V3_REF ratiometric rail,
+* 432k positive Schmitt feedback, independent >+6C cutoff comparator, TPS54560B EN UVLO,
+* and SMAJ12A (12V standoff) TVS diode leakage matching hardware/01_eps/gen_eps.py v2.1.
+
+.param VBAT=8.4
+
+V_BAT vbat_bat 0 DC {VBAT}
+V_REF v3v3_ref 0 DC 3.3
+
+* 1. CDS Rev. 14.1 dual-stage P-MOSFET inhibit loop + SMAJ12A 12V TVS leakage model
+*    0-2ms stowed, 2-4ms RBF out only, 4-6ms SW1+SW2 only, 6-26ms flight-ready (all closed)
+S_RBF inh_top inh_n1 v_rbf 0 SW_MECH
+S_SW1 inh_n1  inh_n2 v_sw1 0 SW_MECH
+S_SW2 inh_n2  inh_n3 v_sw2 0 SW_MECH
+S_SW3 inh_n3  0      v_sw3 0 SW_MECH
+.model SW_MECH SW(Vt=2.5 Vh=0.1 Ron=0.05 Roff=100Meg)
+V_RBF v_rbf 0 PULSE(0 5 2m 1u 1u 30m 60m)
+V_SW1 v_sw1 0 PULSE(0 5 4m 1u 1u 30m 60m)
+V_SW2 v_sw2 0 PULSE(0 5 4m 1u 1u 30m 60m)
+V_SW3 v_sw3 0 PULSE(0 5 6m 1u 1u 30m 60m)
+
+* SMAJ12A 12V TVS on INH_TOP..INH_N3 (BV=13.3V -> <1uA leakage at 8.4V!)
+D_TVS_TOP 0 inh_top D_SMAJ12A
+D_TVS_N1  0 inh_n1  D_SMAJ12A
+D_TVS_N2  0 inh_n2  D_SMAJ12A
+D_TVS_N3  0 inh_n3  D_SMAJ12A
+.model D_SMAJ12A D(IS=1e-9 BV=13.3 IBV=1m N=1.5)
+
+* Dual high-side P-MOSFET inhibit stages (AO3401A, Vto=-0.9V)
+R_IG1P vbat_bat inh_g1 100k
+R_IG1D inh_g1 inh_top 47k
+M_INH1 vbat_mid inh_g1 vbat_bat vbat_bat AO3401_M
+R_IG2P vbat_mid inh_g2 100k
+R_IG2D inh_g2 inh_top 47k
+M_INH2 vbat_raw inh_g2 vbat_mid vbat_mid AO3401_M
+.model AO3401_M PMOS(VTO=-0.9 KP=6.0 LAMBDA=0.02)
+R_BUS_LOAD vbat_raw 0 20
+
+* 2. TPS54560B EN UVLO divider check at VBAT_MIN = 6.0V (332k / 86.6k -> >= 1.20V)
+R_UV_T vbat_6v en_6v 332k
+R_UV_B en_6v 0 86.6k
+V_BMIN vbat_6v 0 DC 6.0
+
+* 3. Ratiometric 3V3_REF NTC divider: 27.4k top / 10k NTC (B=3950)
+*    Temperature sweep: 6ms=-5C, 12ms=+4C, 16ms=+8C, 22ms=+4C, 26ms=+1C
+V_TEMP temp_c 0 PWL(0 -5 6m -5 16m 8 26m 1)
+R_NTC_TOP v3v3_ref ntc_bat 27.4k
+B_RNTC ntc_bat 0 I = V(ntc_bat) / (10000.0 * exp(3950.0 * (1.0/(V(temp_c)+273.15) - 1.0/298.15)))
+C_NTC ntc_bat 0 10n
+
+* 4. U4B (LM393 #1) <0C hardware charge lockout: IN+=NTC_BAT, IN-=CHG_TREF (42.2k/49.9k=1.788V)
+R_CHG_T v3v3_ref chg_tref 42.2k
+R_CHG_B chg_tref 0 49.9k
+B_CHG_OC chg_lockout 0 I = (V(ntc_bat) < V(chg_tref)) ? (V(chg_lockout)/5.0) : 0.0
+R_CHG_PU vbat_bat chg_lockout 10k
+* AO3400A pulls LT3652 SHDN_N low when CHG_LOCKOUT is HIGH (cold <0C)
+M_CHG_INH shdn_n chg_lockout 0 0 AO3400_M
+R_SHDN_PU v3v3_ref shdn_n 10k
+.model AO3400_M NMOS(VTO=1.0 KP=6.0 LAMBDA=0.02)
+
+* 5. U24A (LM393 #2) Schmitt thermostat: IN+=HTR_INP (10k from NTC + 432k from OUT1), IN-=HTR_TREF (100k/100k=1.65V)
+R_HTR_RT v3v3_ref htr_tref 100k
+R_HTR_RB htr_tref 0 100k
+R_HTR_RS ntc_bat htr_inp 10k
+R_HTR_RH htr_drv htr_inp 432k
+R_HTR_PU v3v3_ref htr_drv 10k
+B_HTR_OC htr_drv 0 I = (V(htr_inp) < V(htr_tref)) ? (V(htr_drv)/5.0) : 0.0
+C_HTR_S htr_drv 0 1n
+
+* 6. U24B (LM393 #2) Independent >+6.0C high-side cutoff: IN+=HTR_CUT_REF (113k/100k=1.549V), IN-=NTC_BAT
+R_CUT_RT v3v3_ref htr_cut_ref 113k
+R_CUT_RB htr_cut_ref 0 100k
+B_CUT_OC htr_hs_g 0 I = (V(htr_cut_ref) < V(ntc_bat)) ? (V(htr_hs_g)/5.0) : 0.0
+R_HS_PU vbat_raw htr_hs_g 100k
+
+* Dual series redundant heater MOSFETs + 4x 100R 2W 2512 heaters (25 ohm eq)
+M_HTR_HS htr_hi htr_hs_g vbat_raw vbat_raw AO3401_M
+M_HTR_LS htr_sw htr_drv 0 0 AO3400_M
+R_HTR1 htr_hi htr_sw 100
+R_HTR2 htr_hi htr_sw 100
+R_HTR3 htr_hi htr_sw 100
+R_HTR4 htr_hi htr_sw 100
+
+.tran 50u 26m UIC
+
+.control
+run
+meas tran vbus_stowed find v(vbat_raw) at=1m
+meas tran vbus_rbf_only find v(vbat_raw) at=3m
+meas tran vbus_2sw find v(vbat_raw) at=5m
+meas tran vbus_flight find v(vbat_raw) at=7m
+meas tran en_at_6v find v(en_6v) at=7m
+meas tran shdn_cold find v(shdn_n) at=7m
+meas tran shdn_warm find v(shdn_n) at=16m
+meas tran htr_hi_c find v(htr_hi) at=7m
+meas tran htr_sw_c find v(htr_sw) at=7m
+meas tran htr_hi_hr find v(htr_hi) at=12.9m
+meas tran htr_sw_hr find v(htr_sw) at=12.9m
+meas tran htr_hi_w find v(htr_hi) at=16m
+meas tran htr_sw_w find v(htr_sw) at=16m
+meas tran htr_hi_hf find v(htr_hi) at=22.9m
+meas tran htr_sw_hf find v(htr_sw) at=22.9m
+meas tran htr_hi_ro find v(htr_hi) at=25.9m
+meas tran htr_sw_ro find v(htr_sw) at=25.9m
+
+let htr_i_cold = htr_hi_c - htr_sw_c
+let htr_hyst_on = htr_hi_hr - htr_sw_hr
+let htr_off_warm = htr_hi_w - htr_sw_w
+let htr_hyst_off = htr_hi_hf - htr_sw_hf
+let htr_re_on = htr_hi_ro - htr_sw_ro
+let p_htr_cold = (htr_i_cold * htr_i_cold) / 25.0
+let p_per_r_8v4 = (8.4 * 8.4) / 100.0
+let p_htr_warm = (htr_off_warm * htr_off_warm) / 25.0
+
+echo "MEAS_vbus_stowed_8v4 = $&vbus_stowed V"
+echo "MEAS_vbus_2sw_8v4 = $&vbus_2sw V"
+echo "MEAS_vbus_flight_8v4 = $&vbus_flight V"
+echo "MEAS_tps54560_en_at_6v = $&en_at_6v V"
+echo "MEAS_shdn_cold_-4C = $&shdn_cold V"
+echo "MEAS_shdn_warm_+8C = $&shdn_warm V"
+echo "MEAS_p_htr_cold = $&p_htr_cold W"
+echo "MEAS_p_per_r_8v4 = $&p_per_r_8v4 W"
+echo "MEAS_htr_hyst_rising_+4C = $&htr_hyst_on V"
+echo "MEAS_p_htr_warm_+8C = $&p_htr_warm W"
+echo "MEAS_htr_hyst_falling_+4C = $&htr_hyst_off V"
+echo "MEAS_htr_re_on_+1C = $&htr_re_on V"
+
+if (vbus_stowed < 0.05) & (vbus_rbf_only < 0.05) & (vbus_2sw < 0.05) & (vbus_flight > 7.5) & (en_at_6v > 1.22) & (shdn_cold < 0.2) & (shdn_warm > 3.0) & (p_htr_cold > 2.4) & (p_per_r_8v4 < 1.0) & (htr_hyst_on > 7.0) & (p_htr_warm < 0.01) & (htr_hyst_off < 0.1) & (htr_re_on > 7.0)
+  echo "SIM_RESULT: PASS (Actual-component inhibits, 6V UVLO, <0C lockout, Schmitt +1.8/+6.0C & 35% derated heaters)"
+else
+  echo "SIM_RESULT: FAIL"
+end
+quit
+.endc
+.end

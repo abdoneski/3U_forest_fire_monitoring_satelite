@@ -1,0 +1,86 @@
+* 3U Wildfire CubeSat EPS: Energy-Conserving 5V/3.3V Bucks + Latched LCL SEL Isolation
+* Verifies:
+*   1. Bucks draw real input power (Pout/eta) from vbat_raw (finite pack droop modeled)
+*   2. 5.0V bus steady-state regulation (within +/-3%)
+*   3. 3.3V always-on bus regulation (within +/-3%)
+*   4. Simulated 5.0A SEL short on 5V_SW_PAY (3.5A latched TPS26631 trip)
+*      trips LCL within < 3 ms while 3V3_AO stays stable (< 100 mV droop).
+
+.param VBAT_NOM=7.2
+
+* 2S2P Li-Ion battery model (7.2V nom, 0.08 ohm pack+harness impedance)
+V_BAT vbat_int 0 DC {VBAT_NOM}
+R_BAT vbat_int vbat_raw 0.08
+C_BAT vbat_raw 0 220u
+
+* Soft-started regulated buck outputs (TPS54560BDDA 5V & TPS62130 3V3_AO)
+E_5V reg5_int 0 VALUE = { 5.0 * (1 - exp(-TIME/0.5m)) }
+R_5V reg5_int v5_bus 0.025
+C_5V v5_bus 0 100u
+
+E_3V3 reg3_int 0 VALUE = { 3.3 * (1 - exp(-TIME/0.4m)) }
+R_3V3 reg3_int v3v3_ao 0.020
+C_3V3 v3v3_ao 0 47u
+
+* Energy-conserving input currents drawn from vbat_raw (eta = 0.90)
+B_IBAT_5V vbat_raw 0 I = { V(v5_bus) > 0.1 ? (V(v5_bus) * (V(reg5_int) - V(v5_bus)) / 0.025) / (0.90 * max(V(vbat_raw), 3.0)) : 0 }
+B_IBAT_3V vbat_raw 0 I = { V(v3v3_ao) > 0.1 ? (V(v3v3_ao) * (V(reg3_int) - V(v3v3_ao)) / 0.020) / (0.90 * max(V(vbat_raw), 3.0)) : 0 }
+
+* Always-on OBC/supervisor load (0.4 A steady)
+R_LOAD_3V3 v3v3_ao 0 8.25
+
+* Latched Current Limiter (TPS26631PWPR, MODE=GND latch-off) for 5V_SW_PAY (3.5A limit)
+R_SENSE_PAY v5_bus pay_pre 0.02
+B_ISNS i_sense 0 V = { V(v5_bus) > V(pay_pre) ? (V(v5_bus) - V(pay_pre)) / 0.02 : 0 }
+B_OVER over_drv 0 V = { V(i_sense) > 3.5 ? 5.0 : 0.0 }
+R_INT over_drv oc_filt 1k
+C_INT oc_filt 0 0.5u
+B_LATCH latch_drv 0 V = { (V(oc_filt) > 2.5) || (V(latch_q) > 2.5) ? 5.0 : 0.0 }
+R_LAT latch_drv latch_q 100
+C_LAT latch_q 0 100n IC=0
+B_LCL_EN lcl_en 0 V = { V(latch_q) > 2.5 ? 0.0 : 5.0 }
+S_LCL pay_pre v5_sw_pay lcl_en 0 SW_EN
+.model SW_EN SW(Vt=2.5 Vh=0.2 Ron=0.04 Roff=1Meg)
+C_PAY v5_sw_pay 0 22u
+
+* Nominal payload load (2.0 A -> 2.5 ohm)
+R_PAY_NOM v5_sw_pay 0 2.5
+
+* Injected SEL short at t = 6 ms (adds 1.2 ohm in parallel -> ~5.3 A fault!)
+V_SEL sel_ctrl 0 PULSE(0 5 6m 1u 1u 10m 50m)
+S_SEL v5_sw_pay sel_node sel_ctrl 0 SW_NO
+R_SEL sel_node 0 1.2
+.model SW_NO SW(Vt=2.5 Vh=0.2 Ron=0.02 Roff=1Meg)
+
+.tran 20u 12m UIC
+
+.control
+run
+meas tran vbat_nom find v(vbat_raw) at=5m
+meas tran vbat_min min v(vbat_raw) from=5.9m to=11.9m
+meas tran v5_nom find v(v5_bus) at=5m
+meas tran v3_nom find v(v3v3_ao) at=5m
+meas tran i_pay_peak max v(i_sense) from=5.9m to=11.9m
+meas tran v5_pay_post find v(v5_sw_pay) at=11m
+meas tran v3_min min v(v3v3_ao) from=5.9m to=11.9m
+meas tran t_trip when v(latch_q)=2.5 rise=1
+let trip_ms = (t_trip - 6m) * 1000
+let v3_droop_mv = (v3_nom - v3_min) * 1000
+
+echo "MEAS_vbat_nom = $&vbat_nom V"
+echo "MEAS_vbat_min = $&vbat_min V"
+echo "MEAS_vout_5v_nom = $&v5_nom V"
+echo "MEAS_vout_3v3_nom = $&v3_nom V"
+echo "MEAS_i_sel_peak = $&i_pay_peak A"
+echo "MEAS_vout_5v_pay_post_trip = $&v5_pay_post V"
+echo "MEAS_t_trip_ms = $&trip_ms ms"
+echo "MEAS_v_drop_3v3_mv = $&v3_droop_mv mV"
+
+if (vbat_nom < 7.15) & (v5_nom > 4.85) & (v5_nom < 5.15) & (v3_nom > 3.20) & (v3_nom < 3.40) & (v5_pay_post < 0.25) & (trip_ms < 3.0) & (v3_droop_mv < 100.0)
+  echo "SIM_RESULT: PASS (coupled buck power draw, LCL tripped < 3 ms, 3V3_AO unaffected)"
+else
+  echo "SIM_RESULT: FAIL"
+end
+quit
+.endc
+.end

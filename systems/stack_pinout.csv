@@ -1,8 +1,8 @@
 connector,pin,signal_name,type,voltage_v,max_current_a,source_board,dest_boards,notes
-H1,1,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 1/4 - 1.0A derated/pin)
-H1,2,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 2/4)
-H1,3,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 3/4)
-H1,4,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 4/4)
+H1,1,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,COMMS,Unregulated 2S2P Li-Ion bus (pin 1/4 - 1.0A derated/pin; backup antenna burn-wire)
+H1,2,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,COMMS,Unregulated 2S2P Li-Ion bus (pin 2/4)
+H1,3,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,COMMS,Unregulated 2S2P Li-Ion bus (pin 3/4)
+H1,4,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,COMMS,Unregulated 2S2P Li-Ion bus (pin 4/4)
 H1,5,VBAT_SW_PAY,PWR,6.0-8.4,3.5,EPS,PAY,LCL-switched raw battery rail for wildfire payload/compute (pin 1/4)
 H1,6,VBAT_SW_PAY,PWR,6.0-8.4,3.5,EPS,PAY,LCL-switched raw battery rail for wildfire payload/compute (pin 2/4)
 H1,7,VBAT_SW_PAY,PWR,6.0-8.4,3.5,EPS,PAY,LCL-switched raw battery rail for wildfire payload/compute (pin 3/4)
