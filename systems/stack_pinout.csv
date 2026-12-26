@@ -1,0 +1,105 @@
+connector,pin,signal_name,type,voltage_v,max_current_a,source_board,dest_boards,notes
+H1,1,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 1/4 - 1.0A derated/pin)
+H1,2,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 2/4)
+H1,3,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 3/4)
+H1,4,VBAT_RAW,PWR,6.0-8.4,4.0,EPS,OBC;ADCS;COMMS;PAY,Unregulated 2S2P Li-Ion bus (pin 4/4)
+H1,5,VBAT_SW_PAY,PWR,6.0-8.4,3.5,EPS,PAY,LCL-switched raw battery rail for wildfire payload/compute (pin 1/4)
+H1,6,VBAT_SW_PAY,PWR,6.0-8.4,3.5,EPS,PAY,LCL-switched raw battery rail for wildfire payload/compute (pin 2/4)
+H1,7,VBAT_SW_PAY,PWR,6.0-8.4,3.5,EPS,PAY,LCL-switched raw battery rail for wildfire payload/compute (pin 3/4)
+H1,8,VBAT_SW_PAY,PWR,6.0-8.4,3.5,EPS,PAY,LCL-switched raw battery rail for wildfire payload/compute (pin 4/4)
+H1,9,5V_SW_PAY,PWR,5.0,3.5,EPS,PAY,LCL-switched 5V rail for payload camera/compute (pin 1/4)
+H1,10,5V_SW_PAY,PWR,5.0,3.5,EPS,PAY,LCL-switched 5V rail for payload camera/compute (pin 2/4)
+H1,11,5V_SW_PAY,PWR,5.0,3.5,EPS,PAY,LCL-switched 5V rail for payload camera/compute (pin 3/4)
+H1,12,5V_SW_PAY,PWR,5.0,3.5,EPS,PAY,LCL-switched 5V rail for payload camera/compute (pin 4/4)
+H1,13,5V_SW_COMMS,PWR,5.0,1.8,EPS,COMMS,LCL-switched 5V rail for S-band TX PA (pin 1/2)
+H1,14,5V_SW_COMMS,PWR,5.0,1.8,EPS,COMMS,LCL-switched 5V rail for S-band TX PA (pin 2/2)
+H1,15,5V_SW_ADCS,PWR,5.0,1.5,EPS,ADCS,LCL-switched 5V rail for magnetorquers/reaction wheels (pin 1/2)
+H1,16,5V_SW_ADCS,PWR,5.0,1.5,EPS,ADCS,LCL-switched 5V rail for magnetorquers/reaction wheels (pin 2/2)
+H1,17,3V3_AO,PWR,3.3,0.5,EPS,OBC;COMMS,Always-on 3.3V bus after RBF/deploy switches closed (pin 1/2)
+H1,18,3V3_AO,PWR,3.3,0.5,EPS,OBC;COMMS,Always-on 3.3V bus after RBF/deploy switches closed (pin 2/2)
+H1,19,3V3_SW_OBC,PWR,3.3,0.8,EPS,OBC,LCL-switched & WDT-resettable 3.3V OBC core rail (pin 1/2)
+H1,20,3V3_SW_OBC,PWR,3.3,0.8,EPS,OBC,LCL-switched & WDT-resettable 3.3V OBC core rail (pin 2/2)
+H1,21,3V3_SW_ADCS,PWR,3.3,0.6,EPS,ADCS,LCL-switched 3.3V rail for ADCS logic/sensors (pin 1/2)
+H1,22,3V3_SW_ADCS,PWR,3.3,0.6,EPS,ADCS,LCL-switched 3.3V rail for ADCS logic/sensors (pin 2/2)
+H1,23,3V3_SW_COMMS,PWR,3.3,1.2,EPS,COMMS,LCL-switched 3.3V rail for UHF transceiver/PA (pin 1/2)
+H1,24,3V3_SW_COMMS,PWR,3.3,1.2,EPS,COMMS,LCL-switched 3.3V rail for UHF transceiver/PA (pin 2/2)
+H1,25,GND,GND,0.0,0.0,ALL,ALL,Power & signal return ground
+H1,26,GND,GND,0.0,0.0,ALL,ALL,Power & signal return ground
+H1,27,CAN1_H,BUS,3.3,0.05,MULTI,EPS;OBC;ADCS;COMMS;PAY,Primary spacecraft CAN backbone (120 ohm term at ends)
+H1,28,CAN1_L,BUS,3.3,0.05,MULTI,EPS;OBC;ADCS;COMMS;PAY,Primary spacecraft CAN backbone
+H1,29,CAN2_H,BUS,3.3,0.05,MULTI,OBC;PAY;ADCS,Redundant/high-rate payload CAN bus
+H1,30,CAN2_L,BUS,3.3,0.05,MULTI,OBC;PAY;ADCS,Redundant/high-rate payload CAN bus
+H1,31,I2C_EPS_SDA,BUS,3.3,0.02,MULTI,EPS;OBC,Isolated EPS telemetry/control I2C (stuck-bus recovery req.)
+H1,32,I2C_EPS_SCL,BUS,3.3,0.02,MULTI,EPS;OBC,Isolated EPS telemetry/control I2C
+H1,33,I2C_SENS_SDA,BUS,3.3,0.02,MULTI,OBC;ADCS;PAY,Local sensor I2C bus (buffered w/ timeout)
+H1,34,I2C_SENS_SCL,BUS,3.3,0.02,MULTI,OBC;ADCS;PAY,Local sensor I2C bus
+H1,35,GND,GND,0.0,0.0,ALL,ALL,Bus shielding/return ground
+H1,36,GND,GND,0.0,0.0,ALL,ALL,Bus shielding/return ground
+H1,37,OBC_WDT_KICK,CTRL,3.3,0.01,OBC,EPS,Periodic heartbeat from OBC to EPS external watchdog
+H1,38,EPS_RST_OBC_N,CTRL,3.3,0.01,EPS,OBC,Active-low hard reset / power-cycle trigger from EPS WDT
+H1,39,RBF_SENSE_N,SAFE,3.3,0.01,EPS,OBC;COMMS,Remove-Before-Flight pin state (active-low when flight-ready)
+H1,40,DEPLOY_SW1_N,SAFE,3.3,0.01,EPS,OBC,CDS Rev 14.1 deployment switch 1 sense
+H1,41,DEPLOY_SW2_N,SAFE,3.3,0.01,EPS,OBC,CDS Rev 14.1 deployment switch 2 sense
+H1,42,DEPLOY_SW3_N,SAFE,3.3,0.01,EPS,OBC,CDS Rev 14.1 deployment switch 3 sense
+H1,43,BURN_ANT_EN,CTRL,3.3,0.02,OBC,EPS;COMMS,Dual-inhibit UHF antenna burn-wire enable (>30 min post-deploy)
+H1,44,BURN_SOL_EN,CTRL,3.3,0.02,OBC,EPS;SOL,Dual-inhibit solar wing burn-wire enable (>30 min post-deploy)
+H1,45,GND,GND,0.0,0.0,ALL,ALL,Signal return ground
+H1,46,GND,GND,0.0,0.0,ALL,ALL,Signal return ground
+H1,47,PAY_EN_CMD,CTRL,3.3,0.01,OBC,EPS;PAY,OBC payload enable request to EPS LCL
+H1,48,COMMS_RST_N,CTRL,3.3,0.01,OBC,COMMS,Active-low COMMS reset line
+H1,49,ADCS_RST_N,CTRL,3.3,0.01,OBC,ADCS,Active-low ADCS reset line
+H1,50,PAY_RST_N,CTRL,3.3,0.01,OBC,PAY,Active-low wildfire payload reset line
+H1,51,GND,GND,0.0,0.0,ALL,ALL,Edge return ground
+H1,52,GND,GND,0.0,0.0,ALL,ALL,Edge return ground
+H2,1,GND,GND,0.0,0.0,ALL,ALL,High-speed return ground
+H2,2,GND,GND,0.0,0.0,ALL,ALL,High-speed return ground
+H2,3,SPI_COMMS_SCK,BUS,3.3,0.02,OBC,COMMS,COMMS RF transceiver SPI clock
+H2,4,SPI_COMMS_MOSI,BUS,3.3,0.02,OBC,COMMS,COMMS RF transceiver SPI MOSI
+H2,5,SPI_COMMS_MISO,BUS,3.3,0.02,COMMS,OBC,COMMS RF transceiver SPI MISO
+H2,6,SPI_COMMS_CS,BUS,3.3,0.02,OBC,COMMS,COMMS RF transceiver SPI chip select (active-low)
+H2,7,SPI_PAY_SCK,BUS,3.3,0.02,OBC,PAY,Payload control/data SPI clock (paired w/ GND nearby)
+H2,8,SPI_PAY_MOSI,BUS,3.3,0.02,OBC,PAY,Payload control/data SPI MOSI
+H2,9,SPI_PAY_MISO,BUS,3.3,0.02,PAY,OBC,Payload control/data SPI MISO
+H2,10,SPI_PAY_CS,BUS,3.3,0.02,OBC,PAY,Payload SPI chip select (active-low)
+H2,11,UART_COMMS_TX,BUS,3.3,0.02,OBC,COMMS,COMMS S-band/TT&C UART TX (from OBC)
+H2,12,UART_COMMS_RX,BUS,3.3,0.02,COMMS,OBC,COMMS S-band/TT&C UART RX (to OBC)
+H2,13,UART_ADCS_TX,BUS,3.3,0.02,OBC,ADCS,ADCS command UART TX (from OBC)
+H2,14,UART_ADCS_RX,BUS,3.3,0.02,ADCS,OBC,ADCS telemetry UART RX (to OBC)
+H2,15,GND,GND,0.0,0.0,ALL,ALL,Bus isolation return ground
+H2,16,GND,GND,0.0,0.0,ALL,ALL,Bus isolation return ground
+H2,17,UART_PAY_TX,BUS,3.3,0.02,OBC,PAY,Wildfire payload/companion compute UART TX
+H2,18,UART_PAY_RX,BUS,3.3,0.02,PAY,OBC,Wildfire payload/companion compute UART RX
+H2,19,UART_DBG_TX,BUS,3.3,0.02,OBC,UMB,Debug console UART TX (Flatsat/umbilical)
+H2,20,UART_DBG_RX,BUS,3.3,0.02,UMB,OBC,Debug console UART RX
+H2,21,PAY_IRQ,CTRL,3.3,0.01,PAY,OBC,Payload data-ready / wildfire alert interrupt
+H2,22,PPS_SYNC,CTRL,3.3,0.01,ADCS,OBC;PAY,1-PPS time synchronization pulse (if GNSS fitted)
+H2,23,ADCS_IRQ,CTRL,3.3,0.01,ADCS,OBC,ADCS data-ready / fault interrupt
+H2,24,COMMS_IRQ,CTRL,3.3,0.01,COMMS,OBC,COMMS RX packet / TX done interrupt
+H2,25,SPI_ADCS_SCK,BUS,3.3,0.02,OBC,ADCS,ADCS auxiliary high-rate SPI clock
+H2,26,SPI_ADCS_MOSI,BUS,3.3,0.02,OBC,ADCS,ADCS auxiliary SPI MOSI
+H2,27,SPI_ADCS_MISO,BUS,3.3,0.02,ADCS,OBC,ADCS auxiliary SPI MISO
+H2,28,SPI_ADCS_CS,BUS,3.3,0.02,OBC,ADCS,ADCS SPI chip select (active-low)
+H2,29,GND,GND,0.0,0.0,ALL,ALL,Signal return ground
+H2,30,GND,GND,0.0,0.0,ALL,ALL,Signal return ground
+H2,31,SWD_OBC_SWDIO,DBG,3.3,0.01,UMB,OBC,OBC SWD debug data (Flatsat/pre-flight only)
+H2,32,SWD_OBC_SWCLK,DBG,3.3,0.01,UMB,OBC,OBC SWD debug clock
+H2,33,SWD_EPS_SWDIO,DBG,3.3,0.01,UMB,EPS,EPS SWD debug data (Flatsat/pre-flight only)
+H2,34,SWD_EPS_SWCLK,DBG,3.3,0.01,UMB,EPS,EPS SWD debug clock
+H2,35,UMB_CHG_POS,PWR,8.4,2.0,UMB,EPS,Umbilical 2S Li-Ion charge input (pin 1/2 - blocking diode)
+H2,36,UMB_CHG_POS,PWR,8.4,2.0,UMB,EPS,Umbilical 2S Li-Ion charge input (pin 2/2)
+H2,37,UMB_CHG_NEG,PWR,0.0,2.0,UMB,EPS,Umbilical charge return (pin 1/2)
+H2,38,UMB_CHG_NEG,PWR,0.0,2.0,UMB,EPS,Umbilical charge return (pin 2/2)
+H2,39,UMB_UART_TX,DBG,3.3,0.01,EPS,UMB,Umbilical EPS telemetry TX
+H2,40,UMB_UART_RX,DBG,3.3,0.01,UMB,EPS,Umbilical EPS telemetry RX
+H2,41,EPS_ALERT_N,CTRL,3.3,0.01,EPS,OBC,Active-low EPS brownout/LCL/thermal fault alert
+H2,42,BAT_HEATER_EN,CTRL,3.3,0.01,EPS,BAT,Battery heater status/override telemetry line
+H2,43,THERM_SOL_X,ANA,0.0-3.3,0.01,SOL,EPS,Analog solar panel thermistor sense
+H2,44,THERM_PAY_BAY,ANA,0.0-3.3,0.01,PAY,EPS;OBC,Analog optical payload bay thermistor sense
+H2,45,SPARE_1,SPARE,0.0,0.0,NONE,NONE,Unassigned growth pin
+H2,46,SPARE_2,SPARE,0.0,0.0,NONE,NONE,Unassigned growth pin
+H2,47,SPARE_3,SPARE,0.0,0.0,NONE,NONE,Unassigned growth pin
+H2,48,SPARE_4,SPARE,0.0,0.0,NONE,NONE,Unassigned growth pin
+H2,49,RESERVED_1,RESERVED,0.0,0.0,NONE,NONE,Reserved for future payload differential/sync expansion
+H2,50,RESERVED_2,RESERVED,0.0,0.0,NONE,NONE,Reserved for future payload differential/sync expansion
+H2,51,GND,GND,0.0,0.0,ALL,ALL,Edge return ground
+H2,52,GND,GND,0.0,0.0,ALL,ALL,Edge return ground

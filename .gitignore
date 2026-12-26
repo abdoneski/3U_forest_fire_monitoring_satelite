@@ -1,0 +1,40 @@
+# KiCad temporary, lock, and backup files
+*.lck
+*-backups/
+*-bak/
+*.kicad_prl
+fp-info-cache
+sym-lib-cache
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.net
+*.dsn
+*.ses
+
+# Build outputs (firmware & simulation)
+build/
+build_arm/
+*.elf
+*.bin
+*.hex
+*.map
+*.o
+*.d
+*.raw
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.vscode/
+
+# Note: Reference PDFs in docs/ are intentionally excluded from Git by default
+# to keep the repository lightweight. Remove the line below if you use Git LFS.
+docs/**/*.pdf
