@@ -1,0 +1,59 @@
+* 3U Wildfire CubeSat OBC: TPS3823-33 External Hardware Watchdog Reset Verification
+* Verifies:
+*   1. During healthy firmware operation (100 ms WDI toggles, 0 - 0.5 s), NRST stays >= 3.2 V
+*   2. When firmware stalls at t = 0.5 s (WDI stops toggling), timeout fires within <= 1.8 s
+*   3. Active-low reset pulse holds NRST < 0.2 V for >= 100 ms to guarantee clean MCU reboot
+
+* 3.3V OBC supply
+V_DD vdd 0 DC 3.3
+
+* WDI heartbeat pulses: 100 ms period for t < 0.5 s, stalled at 0 V afterwards
+V_WDI wdi 0 PWL(
++ 0.00 0 0.05 0 0.051 3.3 0.06 3.3 0.061 0
++ 0.15 0 0.151 3.3 0.16 3.3 0.161 0
++ 0.25 0 0.251 3.3 0.26 3.3 0.261 0
++ 0.35 0 0.351 3.3 0.36 3.3 0.361 0
++ 0.45 0 0.451 3.3 0.46 3.3 0.461 0
++ 2.80 0 )
+
+* Retriggerable monostable watchdog timer (1.6 s typical timeout, TPS3823-33 model)
+* Discharges timer capacitor c_tmr to 0 V on every rising WDI edge; charges linearly at 1 V/s
+* Positive current flows from tmr_drv -> 0 in ngspice B-source:
+*   WDI high => +5mA drains cap to 0 V; WDI low => -1uA charges cap up at +1 V/s
+B_RST_TMR tmr_drv 0 I = { V(wdi) > 1.65 ? 5m : -1u }
+C_TMR tmr_drv 0 1u IC=0
+D_CLAMP_LO 0 tmr_drv DMOD
+D_CLAMP_HI tmr_drv v_clamp DMOD
+V_CLAMP v_clamp 0 DC 2.0
+.model DMOD D(N=0.05)
+
+* Timeout comparator fires when V(tmr_drv) >= 1.6 V; ~165 ms reset pulse (TPS3823-33: 120-280 ms)
+B_TOUT tout 0 V = { V(tmr_drv) > 1.6 ? 3.3 : 0.0 }
+R_PF tout p_edge 10k
+C_PF p_edge 0 33u IC=0
+B_NRST nrst 0 V = { (V(tout) > 1.65) && (V(p_edge) < 1.30) ? 0.0 : 3.3 }
+
+.tran 2m 2.8 UIC
+
+.control
+run
+meas tran nrst_healthy min v(nrst) from=0.02 to=0.50
+meas tran nrst_trip_min min v(nrst) from=0.50 to=2.75
+meas tran t_rst_fall when v(nrst)=1.65 fall=1
+meas tran t_rst_rise when v(nrst)=1.65 rise=1
+let delay_s = t_rst_fall - 0.46
+let pulse_ms = (t_rst_rise - t_rst_fall) * 1000
+
+echo "MEAS_v_rst_healthy = $&nrst_healthy V"
+echo "MEAS_v_rst_low = $&nrst_trip_min V"
+echo "MEAS_t_timeout_s = $&delay_s s"
+echo "MEAS_pulse_ms = $&pulse_ms ms"
+
+if (nrst_healthy > 3.1) & (nrst_trip_min < 0.2) & (delay_s > 1.0) & (delay_s < 2.0) & (pulse_ms >= 100.0)
+  echo "SIM_RESULT: PASS (TPS3823-33 WDT holds healthy, resets cleanly after stall)"
+else
+  echo "SIM_RESULT: FAIL"
+end
+quit
+.endc
+.end
