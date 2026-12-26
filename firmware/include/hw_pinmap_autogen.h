@@ -122,7 +122,7 @@ enum csp_node_addr {
 #define STACK_H2_PIN_52_GND 52U
 
 /* Primary OBC MCU (STM32L496RGT6, LQFP-64) Pin Map */
-#define OBC_PIN_PWR_VBAT                     1U  /* VBAT -> 3V3_SW_OBC */
+#define OBC_PIN_PWR_VBAT                     1U  /* VBAT -> 3V3_OBC_CORE */
 #define OBC_PIN_GPIO_OUT_EPS_WDT             2U  /* PC13 -> OBC_WDT_KICK */
 #define OBC_PIN_OSC32_IN                     3U  /* PC14 -> OBC_LSE_IN */
 #define OBC_PIN_OSC32_OUT                    4U  /* PC15 -> OBC_LSE_OUT */
@@ -130,7 +130,7 @@ enum csp_node_addr {
 #define OBC_PIN_OSC_OUT_16M                  6U  /* PH1 -> OBC_HSE_OUT */
 #define OBC_PIN_SYS_NRST                     7U  /* NRST -> OBC_NRST */
 #define OBC_PIN_GPIO_OUT_LOC_WDT             8U  /* PC0 -> LOCAL_WDT_KICK */
-#define OBC_PIN_GPIO_IN_RBF                  9U  /* PC1 -> RBF_SENSE_N */
+#define OBC_PIN_GPIO_IN_RBF                  9U  /* PC1 -> RBF_SENSE_OBC */
 #define OBC_PIN_ADC123_IN3_THERM             10U  /* PC2 -> THERM_PAY_BAY */
 #define OBC_PIN_GPIO_EXTI3_EPS_ALT           11U  /* PC3 -> EPS_ALERT_N */
 #define OBC_PIN_PWR_VSSA                     12U  /* VSSA -> GND */
@@ -140,7 +140,7 @@ enum csp_node_addr {
 #define OBC_PIN_USART2_TX_COMMS              16U  /* PA2 -> UART_COMMS_TX_I */
 #define OBC_PIN_USART2_RX_COMMS              17U  /* PA3 -> UART_COMMS_RX_I */
 #define OBC_PIN_PWR_VSS                      18U  /* VSS -> GND */
-#define OBC_PIN_PWR_VDD                      19U  /* VDD -> 3V3_SW_OBC */
+#define OBC_PIN_PWR_VDD                      19U  /* VDD -> 3V3_OBC_CORE */
 #define OBC_PIN_SPI1_CS_FRAM1                20U  /* PA4 -> FRAM1_CS */
 #define OBC_PIN_SPI1_SCK_NVM                 21U  /* PA5 -> INT_SPI1_SCK */
 #define OBC_PIN_SPI1_MISO_NVM                22U  /* PA6 -> INT_SPI1_MISO */
@@ -153,7 +153,7 @@ enum csp_node_addr {
 #define OBC_PIN_I2C2_SCL_SENS                29U  /* PB10 -> I2C_SENS_LOC_SCL */
 #define OBC_PIN_I2C2_SDA_SENS                30U  /* PB11 -> I2C_SENS_LOC_SDA */
 #define OBC_PIN_31_PWR_VSS                   31U  /* VSS -> GND */
-#define OBC_PIN_32_PWR_VDD                   32U  /* VDD -> 3V3_SW_OBC */
+#define OBC_PIN_32_PWR_VDD                   32U  /* VDD -> 3V3_OBC_CORE */
 #define OBC_PIN_SPI1_CS_FLASH1               33U  /* PB12 -> FLASH1_CS */
 #define OBC_PIN_SPI2_SCK_PAY                 34U  /* PB13 -> SPI_PAY_SCK_I */
 #define OBC_PIN_SPI2_MISO_PAY                35U  /* PB14 -> SPI_PAY_MISO_I */
@@ -169,7 +169,7 @@ enum csp_node_addr {
 #define OBC_PIN_CAN1_TX                      45U  /* PA12 -> OBC_CAN1_TX */
 #define OBC_PIN_SYS_SWDIO                    46U  /* PA13 -> SWD_OBC_SWDIO */
 #define OBC_PIN_47_PWR_VSS                   47U  /* VSS -> GND */
-#define OBC_PIN_PWR_VDDUSB                   48U  /* VDDUSB -> 3V3_SW_OBC */
+#define OBC_PIN_PWR_VDDUSB                   48U  /* VDDUSB -> 3V3_OBC_CORE */
 #define OBC_PIN_SYS_SWCLK                    49U  /* PA14 -> SWD_OBC_SWCLK */
 #define OBC_PIN_SPI3_CS_COMMS                50U  /* PA15 -> SPI_COMMS_CS_I */
 #define OBC_PIN_SPI3_SCK_BUS                 51U  /* PC10 -> SPI3_SCK_I */
@@ -185,7 +185,7 @@ enum csp_node_addr {
 #define OBC_PIN_I2C1_SCL_EPS                 61U  /* PB8 -> I2C_EPS_LOC_SCL */
 #define OBC_PIN_I2C1_SDA_EPS                 62U  /* PB9 -> I2C_EPS_LOC_SDA */
 #define OBC_PIN_63_PWR_VSS                   63U  /* VSS -> GND */
-#define OBC_PIN_64_PWR_VDD                   64U  /* VDD -> 3V3_SW_OBC */
+#define OBC_PIN_64_PWR_VDD                   64U  /* VDD -> 3V3_OBC_CORE */
 
 /* Compile-time ICD sanity checks */
 _Static_assert(CSP_ADDR_EPS == 1U && CSP_ADDR_OBC == 2U, "CSP core addresses locked");

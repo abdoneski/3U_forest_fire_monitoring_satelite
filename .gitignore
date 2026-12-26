@@ -14,6 +14,7 @@ sym-lib-cache
 # Build outputs (firmware & simulation)
 build/
 build_arm/
+build_host/
 *.elf
 *.bin
 *.hex

@@ -37,7 +37,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **`CAN1` (Primary)** | 3.3 V CAN (`SN65HVD230`/`TCAN332`) | `500 kbps` – `1 Mbps` | `120 Ω` termination **only at physical stack ends** (EPS & Payload IF) | Dominant-timeout transceiver; `libcsp` framing w/ CRC32 |
 | **`CAN2` (Redundant/Pay)** | 3.3 V CAN | `1 Mbps` | `120 Ω` at OBC & Payload IF | Isolated fallback from `CAN1` |
-| **`I2C_EPS` / `I2C_SENS`** | 3.3 V Open-Drain | `100` / `400 kHz` | Buffered via `TCA9517D`: **single `3.3 kΩ` pull-up pair on backplane A-side** (EPS `I2C_EPS` on `3V3_AO`; OBC `I2C_SENS` on `3V3_SW_OBC`); local `3.3 kΩ` pull-ups on each B-side segment | Hot-swap / stuck-bus isolation (`EN` control); firmware 9-clock recovery + rail power-cycle |
+| **`I2C_EPS` / `I2C_SENS`** | 3.3 V Open-Drain | `100` / `400 kHz` | Buffered via `TCA9517D`: **single `3.3 kΩ` pull-up pair on backplane A-side** (EPS `I2C_EPS` on `3V3_AO`; OBC `I2C_SENS` on post-shunt `3V3_OBC_CORE`); local `3.3 kΩ` pull-ups on each B-side segment | Hot-swap / stuck-bus isolation (`EN` control); firmware 9-clock recovery + rail power-cycle |
 | **`SPI_COMMS` / `PAY` / `ADCS`** | 3.3 V Push-Pull | `1–10 MHz` | `33 Ω` series source dampers near master | Keep adjacent to `GND` pins; CS pulled high at slave |
 | **`UART_*`** | 3.3 V Push-Pull | `115.2 kbps` – `921.6 kbps` | `100 kΩ` weak pull-down/up to avoid floating RX | Series ESD/current-limit resistor (`100–330 Ω`) across board borders |
 
